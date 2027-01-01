@@ -7,5 +7,12 @@
   "theme_color": "#07130d",
   "description": "Personal AI and career intelligence workspace",
   "scope": "/",
-  "icons": []
+  "icons": [
+    {
+      "src": "/static/icons/astrion-owl.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
