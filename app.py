@@ -395,7 +395,7 @@ def chat_stream(payload: dict):
             c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',(str(uuid.uuid4()),'assistant',answer,now))
         return StreamingResponse(fallback_events(), media_type='text/event-stream',
                                  headers={'Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'})
-    model = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite').strip()
+    model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash').strip()
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse'
     try:
         upstream = requests.post(
