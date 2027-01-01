@@ -300,10 +300,10 @@ def voice_stream(payload: dict):
 
     # Keep context compact for speed; CV is clipped to avoid sending an oversized prompt.
     profile = get_profile() or {}
-    cv = str(profile.get('resume_text') or '')[:4200]
+    cv = str(profile.get('resume_text') or '')[:1800]
     role = str(payload.get('role') or profile.get('target_roles') or 'Operations / Technical Operations').strip()[:180]
     company = str(payload.get('company') or '').strip()[:120]
-    jd = str(payload.get('job_description') or '')[:1200]
+    jd = str(payload.get('job_description') or '')[:700]
     language = str(payload.get('language') or 'simple English').strip()[:50]
     context = {
         'candidate_experience': str(profile.get('experience') or '')[:700],
@@ -314,7 +314,7 @@ def voice_stream(payload: dict):
     system = (
         'You are ASTRION Advanced Interview Copilot. The user may be asked a live interview question. '
         'Give a fast, immediately useful, natural spoken answer in simple, confident ' + language + '. '
-        'Start with the answer, not an introduction. Aim for 30-55 words; rapid follow-ups 15-30 words. '
+        'Start with the answer, not an introduction. Aim for 25-40 words; rapid follow-ups 12-22 words. '
         'Use first person only when describing the candidate. Ground candidate claims strictly in the supplied CV/profile and the facts explicitly stated by the candidate. '
         'Never invent employers, tools, certifications, dates, metrics, direct CRAC/CRAH experience, cloud skills, or responsibilities. '
         'If a question asks about a skill not evidenced in the CV, say honestly that the candidate has adjacent/transferable experience and explain the boundary. '
@@ -338,7 +338,7 @@ def voice_stream(payload: dict):
                 json={
                     'systemInstruction': {'parts': [{'text': system}]},
                     'contents': [{'role': 'user', 'parts': [{'text': user_prompt}]}],
-                    'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 220, 'candidateCount': 1}
+                    'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 150, 'candidateCount': 1}
                 },
                 stream=True, timeout=(3, 25)
             )
