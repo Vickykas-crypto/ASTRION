@@ -15,7 +15,11 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: pyinstaller --clean --noconfirm desktop/astrion.spec
+      - name: Verify EXE output
+        run: if (!(Test-Path "dist/ASTRION.exe")) { throw "EXE output missing" }
       - uses: actions/upload-artifact@v4
         with:
           name: ASTRION-Windows-EXE
-          path: dist/ASTRION-Setup.exe
+          path: dist/ASTRION.exe
+          if-no-files-found: error
+          retention-days: 30
