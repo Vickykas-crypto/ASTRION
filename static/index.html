@@ -1,59 +1,41 @@
-ASTRION AI — Intelligence Workspace
-ASTRION AI
-Smart Owl · Personal Intelligence & Career Automation
-Checking systems…
-Mission OSCareer EngineMy Profile & CVApplicationsAI AssistantDocument AILive Voice
-Problem → Plan → Verified Outcome
-Describe what you want solved. ASTRION routes the problem, proposes a workflow and marks actions that require your approval.
-What problem should ASTRION solve?Additional context (optional)
-Build solution planResearch the webExecute mission
-Tool Governance
-ASTRION can research and prepare drafts. It must ask before external actions such as applying, sending, purchasing or changing data.
-Job Discovery Agent
-Search public company career feeds by supplying ATS board slugs. Add Greenhouse, Lever or Ashby company board names (e.g. the slug in their careers URL).
-Role / keywordLocation
-Company board slugs (comma-separated)Search vacancies
-CV Match & Tailoring
-Job titleCompany
-Full job description
-Analyse job matchTailor my CVPrepare application pack
-Advanced Career Autopilot
-Profile-driven discovery, relevance scoring, ATS tailoring and application preparation. Final employer submission stays with you.
-Search roles (comma-separated)Target location
-Run smart job searchRefresh application packets
-Recurring search automation
-FrequencyDailyTwice dailyWeeklyEnable saved scheduleEnabledPaused
-Save automation settings
-Scheduled searches need Windows Task Scheduler; this app will not run while the PC is off.
-✦ Job Autopilot — Advanced
-Multi-role job discovery · explainable match score · JD-specific CV · cover letter · application answers · interview preparation · tracker.
-Target rolesLocation / work mode
-Company ATS board slugs (optional, comma-separated)
-Search & rank jobsRefresh application tracker
-Recurring job search
-FrequencyDailyTwice dailyWeeklyAutomationEnabledPaused
-Save automation
-Scheduled runs require the ASTRION server to be running and Windows to be awake. Install the task once using INSTALL_ASTRION_JOB_AUTOPILOT.bat.
-Candidate Profile
-Full nameEmailPhonePreferred locationExperienceTarget rolesSalary expectation
-Upload CV (PDF, DOCX, TXT, MD)Upload and extract CV textBase CV textSave profile & CV
-Application Pipeline
-Track applications, reminders and outcomes. ASTRION prepares application details; final submission remains under your control.
-Refresh tracker
-ASTRION Assistant
-SendLoad conversation memoryClear memory
-Document Intelligence
-Upload PDF, DOCX, TXT, MD or CSV. Text-based files are supported; scanned PDF OCR is not enabled yet.
-Upload document
-Ask documents
-Advanced Interview Copilot
-CV-grounded answers stream to the screen and are spoken sentence-by-sentence. Uses browser speech recognition + Gemini streaming. Optimised fast turn-based voice. Not native full-duplex audio; question is sent after speech is finalised. Use Chrome/Edge; phone microphone requires HTTPS. Use only where interview rules permit AI assistance.
-Interview roleCompany (optional)Answer languageSimple interview EnglishHindiHinglish
-Job description / key requirements (optional)
-Start interview copilotStopTest AI connection
-Ready · CV context will be loaded from Profile.
-Voice disconnected.
-Meeting transcription
-Record microphone audio only, with participant consent where required.
-Start recordingStop & transcribe
-ASTRION AI Ultimate • Mission OS v4 • Keep your API keys private.
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07130d"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="/static/manifest.json"><title>ASTRION AI</title><style>
+:root{color-scheme:dark;--bg:#07130d;--panel:#10251a;--panel2:#142e20;--line:#28533a;--txt:#e8f5eb;--muted:#a4c0aa;--green:#35d477;--lime:#b8f36a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173c27,transparent 48%),var(--bg);color:var(--txt);font:15px system-ui,Arial}header{padding:16px max(16px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.owl{font-size:42px}h1{font-size:21px;letter-spacing:2px;margin:0;color:var(--lime)}small,.muted{color:var(--muted)}main{max-width:1100px;margin:22px auto;padding:0 14px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button,button{background:#193725;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}.tabs button.active,button.primary{background:#176b3b;border-color:var(--green)}button:disabled{opacity:.5}.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{display:block;margin:12px 0;color:var(--muted)}textarea,input,select{display:block;width:100%;margin-top:7px;background:#08170e;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}textarea{min-height:105px}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#08170e;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px;min-height:42px}.hidden{display:none}.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#193725;color:var(--lime);font-size:12px}.job{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.job a{color:var(--lime)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}@media(max-width:600px){header{align-items:flex-start}.panel{padding:14px}}
+</style></head><body><header><div class="owl">🦉</div><div><h1>ASTRION AI</h1><small>Smart Owl · Personal Intelligence & Career Copilot</small></div><div id="status" class="muted" style="margin-left:auto">Connecting…</div></header><main>
+<nav class="tabs"><button class="active" data-tab="assistant">Assistant</button><button data-tab="voice">Live Voice</button><button data-tab="career">Career Engine</button><button data-tab="profile">Profile & CV</button><button data-tab="mission">Mission OS</button><button data-tab="documents">Documents</button><button data-tab="tracker">Tracker</button></nav>
+<section id="assistant" class="panel"><h2>Ask ASTRION</h2><p class="muted">Research, planning, interview preparation and work assistance.</p><textarea id="msg" placeholder="What do you want ASTRION to help with?"></textarea><button class="primary" id="ask">Send</button><div id="answer" class="result">Ready.</div></section>
+<section id="voice" class="panel hidden"><h2>Live Interview Copilot</h2><p class="muted">Browser speech recognition + Gemini streamed answer + spoken response. Not native full-duplex audio. Use only where interview rules permit AI assistance.</p><div class="grid"><label class="field">Interview role<input id="voiceRole" value="Operations / Technical Operations"></label><label class="field">Company<input id="voiceCompany"></label><label class="field">Language<select id="voiceLang"><option>simple English</option><option>Hindi</option><option>Hinglish</option></select></label></div><label class="field">Job description<textarea id="voiceJD" placeholder="Paste the JD (optional)"></textarea></label><div class="row"><button class="primary" id="startVoice">Start listening</button><button id="stopVoice">Stop</button><button id="voiceTest">Test connection</button></div><p id="voiceMetric" class="muted">Ready.</p><div id="voiceAnswer" class="result">Voice disconnected.</div><label class="field">Or type interviewer question<textarea id="voiceQuestion" placeholder="Type the interviewer's question…"></textarea></label><button id="voiceSend">Generate spoken answer</button></section>
+<section id="career" class="panel hidden"><h2>Career Engine</h2><p class="muted">Search published Greenhouse, Lever and Ashby company boards. Add board slugs separated by commas.</p><div class="grid"><label class="field">Role / keywords<input id="role" placeholder="Technical Manager, Operations Manager"></label><label class="field">Location<input id="location" value="India / Remote"></label></div><label class="field">Company ATS board slugs<input id="slugs" placeholder="company1, company2"></label><button class="primary" id="searchJobs">Search vacancies</button><div id="jobs" class="result">No search yet.</div><hr><h3>Tailor CV to a job</h3><div class="grid"><label class="field">Job title<input id="jobTitle"></label><label class="field">Company<input id="jobCompany"></label></div><label class="field">Full job description<textarea id="jobDescription"></textarea></label><button id="tailor" class="primary">Create tailored CV</button><div id="tailored" class="result">Your tailored CV will appear here.</div></section>
+<section id="profile" class="panel hidden"><h2>Candidate Profile & CV</h2><div class="grid"><label class="field">Name<input id="name"></label><label class="field">Email<input id="email"></label><label class="field">Phone<input id="phone"></label><label class="field">Location<input id="ploc" value="India / Remote"></label><label class="field">Experience<input id="experience" placeholder="12 years professional experience"></label><label class="field">Target roles<input id="targets" placeholder="Technical Manager, Operations Manager"></label><label class="field">Salary expectation<input id="salary"></label></div><label class="field">Upload CV (PDF/DOCX/TXT/MD)<input type="file" id="cvFile" accept=".pdf,.docx,.txt,.md"></label><button id="uploadCV">Upload & extract CV</button><label class="field">Base CV text<textarea id="cvText" style="min-height:230px"></textarea></label><button id="saveProfile" class="primary">Save profile</button><div id="profileStatus" class="muted"></div></section>
+<section id="mission" class="panel hidden"><h2>Mission OS</h2><p class="muted">Plan, research and prepare work. External actions remain under your approval.</p><label class="field">What should ASTRION solve?<textarea id="problem" placeholder="Describe your goal…"></textarea></label><label class="field">Additional context<textarea id="context"></textarea></label><div class="row"><button class="primary" id="buildPlan">Build plan</button><button id="research">Research</button></div><div id="missionResult" class="result">No mission yet.</div></section>
+<section id="documents" class="panel hidden"><h2>Document Intelligence</h2><input type="file" id="docFile" accept=".pdf,.docx,.txt,.md,.csv"><button id="uploadDoc" class="primary">Upload document</button><div id="docList" class="result">No documents loaded.</div><label class="field">Ask about your documents<textarea id="docQuestion"></textarea></label><button id="askDoc">Ask documents</button><div id="docAnswer" class="result"></div></section>
+<section id="tracker" class="panel hidden"><h2>Application Tracker</h2><button id="refreshTracker">Refresh applications</button><div id="applications" class="result">No applications loaded.</div><h3>Conversation memory</h3><button id="loadMemory">Load memory</button><button id="clearMemory">Clear memory</button><div id="memory" class="result"></div></section>
+<p class="muted" style="text-align:center">ASTRION AI · Dark Green Premium · Smart Owl</p></main>
+<script>
+const $=id=>document.getElementById(id);
+const nativeFetch=window.fetch.bind(window);let prompting=false;
+window.fetch=async(input,init={})=>{let h=new Headers(init.headers||{}),token=sessionStorage.getItem('astrionAuth');if(token)h.set('Authorization','Basic '+token);let r=await nativeFetch(input,{...init,headers:h});if(r.status===401&&!prompting){prompting=true;try{let u=prompt('ASTRION username');if(u===null)return r;let p=prompt('ASTRION password');if(p===null)return r;token=btoa(unescape(encodeURIComponent(u+':'+p)));sessionStorage.setItem('astrionAuth',token);h.set('Authorization','Basic '+token);r=await nativeFetch(input,{...init,headers:h});if(r.status===401){sessionStorage.removeItem('astrionAuth');alert('Login failed. Check credentials.')}}finally{prompting=false}}return r};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='tracker')loadApps();if(b.dataset.tab==='documents')loadDocs();if(b.dataset.tab==='profile')loadProfile()});
+async function api(path,body,method){let r=await fetch(path,{method:method||(body?'POST':'GET'),headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body?(body instanceof FormData?body:JSON.stringify(body)):undefined});let d=await r.json().catch(()=>({detail:r.statusText}));if(!r.ok)throw Error(d.detail||'Request failed '+r.status);return d}
+function show(id,v){$(id).textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}
+async function status(){try{let d=await api('/api/status');show('status','● Connected · AI '+(d.ai_configured?'ready':'key missing')+' · Voice '+(d.browser_voice?'ready':'offline'))}catch(e){show('status',e.message)}}status();
+$('ask').onclick=async()=>{show('answer','Thinking…');try{let d=await api('/api/chat',{message:$('msg').value});show('answer',d.answer||d.response||d)}catch(e){show('answer',e.message)}};
+async function loadProfile(){try{let p=await api('/api/profile');for(let [k,id] of Object.entries({name:'name',email:'email',phone:'phone',location:'ploc',experience:'experience',target_roles:'targets',salary:'salary',resume_text:'cvText'}))if(p[k])$(id).value=p[k]}catch(e){show('profileStatus',e.message)}}
+$('saveProfile').onclick=async()=>{try{await api('/api/profile',{name:$('name').value,email:$('email').value,phone:$('phone').value,location:$('ploc').value,experience:$('experience').value,target_roles:$('targets').value,salary:$('salary').value,resume_text:$('cvText').value});show('profileStatus','Profile saved.')}catch(e){show('profileStatus',e.message)}};
+$('uploadCV').onclick=async()=>{let f=$('cvFile').files[0];if(!f)return show('profileStatus','Choose a CV first.');let fd=new FormData();fd.append('file',f);try{let d=await api('/api/profile/upload-cv',fd);await loadProfile();show('profileStatus','CV extracted: '+(d.characters||0)+' characters. Review and save profile.')}catch(e){show('profileStatus',e.message)}};
+$('searchJobs').onclick=async()=>{show('jobs','Searching…');try{let d=await api('/api/jobs/search',{query:$('role').value,location:$('location').value,board_slugs:$('slugs').value.split(',').map(x=>x.trim()).filter(Boolean),sources:['greenhouse','lever','ashby']});$('jobs').innerHTML=(d.jobs||[]).map(j=>'<article class="job"><b>'+esc(j.title)+'</b> · '+esc(j.company)+'<p>'+esc(j.location)+' · '+esc(j.salary||'Salary not listed')+' · <span class="pill">'+(j.match_score||0)+' match</span></p><a href="'+safeUrl(j.url)+'" target="_blank" rel="noopener">Open vacancy</a></article>').join('')||'No jobs found. '+(d.errors||[]).join('; ')}catch(e){show('jobs',e.message)}};
+$('tailor').onclick=async()=>{show('tailored','Preparing truthful ATS CV…');try{let d=await api('/api/career/tailor',{job_title:$('jobTitle').value,company:$('jobCompany').value,job_description:$('jobDescription').value});show('tailored',d.tailored_cv||d)}catch(e){show('tailored',e.message)}};
+$('buildPlan').onclick=async()=>{show('missionResult','Planning…');try{show('missionResult',await api('/api/mission/plan',{problem:$('problem').value,context:$('context').value}))}catch(e){show('missionResult',e.message)}};
+$('research').onclick=async()=>{show('missionResult','Researching…');try{show('missionResult',await api('/api/research',{query:$('problem').value}))}catch(e){show('missionResult',e.message)}};
+$('uploadDoc').onclick=async()=>{let f=$('docFile').files[0];if(!f)return show('docList','Choose a file.');let fd=new FormData();fd.append('file',f);try{show('docList',await api('/api/documents/upload',fd))}catch(e){show('docList',e.message)}};
+async function loadDocs(){try{show('docList',await api('/api/documents'))}catch(e){show('docList',e.message)}}
+$('askDoc').onclick=async()=>{try{show('docAnswer',await api('/api/documents/ask',{question:$('docQuestion').value}))}catch(e){show('docAnswer',e.message)}};
+async function loadApps(){try{show('applications',await api('/api/applications'))}catch(e){show('applications',e.message)}}$('refreshTracker').onclick=loadApps;
+$('loadMemory').onclick=async()=>{try{show('memory',await api('/api/memory'))}catch(e){show('memory',e.message)}};$('clearMemory').onclick=async()=>{if(confirm('Clear ASTRION conversation memory?'))try{show('memory',await api('/api/memory',null,'DELETE'))}catch(e){show('memory',e.message)}};
+function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function safeUrl(x){try{let u=new URL(x);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch(e){return '#'}}
+let recognition=null,voiceBusy=false;function speak(t){if(!('speechSynthesis'in window))return;let u=new SpeechSynthesisUtterance(t);u.lang=$('voiceLang').value==='Hindi'?'hi-IN':'en-IN';speechSynthesis.speak(u)}
+async function answerVoice(q){if(!q||voiceBusy)return;voiceBusy=true;show('voiceAnswer','ASTRION is preparing an answer…');let started=performance.now(),first=null,full='';try{let r=await fetch('/api/voice/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,role:$('voiceRole').value,company:$('voiceCompany').value,language:$('voiceLang').value,job_description:$('voiceJD').value})});if(!r.ok){let e=await r.json().catch(()=>({}));throw Error(e.detail||'Voice request failed')}let reader=r.body.getReader(),dec=new TextDecoder(),pending='';while(true){let z=await reader.read();if(z.done)break;pending+=dec.decode(z.value,{stream:true});let events=pending.split('\n\n');pending=events.pop()||'';for(let ev of events){let line=ev.split('\n').find(x=>x.startsWith('data:'));if(!line)continue;let d=JSON.parse(line.slice(5));if(d.error)throw Error(d.error);if(d.delta){if(first===null)first=performance.now();full+=d.delta;show('voiceAnswer',full)}}}speak(full);show('voiceMetric','First text '+(first?Math.round(first-started):'—')+' ms · Total '+Math.round(performance.now()-started)+' ms')}catch(e){show('voiceAnswer',e.message)}finally{voiceBusy=false}}
+$('voiceSend').onclick=()=>answerVoice($('voiceQuestion').value);
+$('startVoice').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return show('voiceMetric','Speech recognition is not supported in this browser. Use Chrome.');recognition=new SR();recognition.lang=$('voiceLang').value==='Hindi'?'hi-IN':'en-IN';recognition.continuous=true;recognition.interimResults=false;recognition.onresult=e=>{let t=e.results[e.results.length-1][0].transcript;show('voiceQuestion',t);answerVoice(t)};recognition.onerror=e=>show('voiceMetric','Speech recognition: '+e.error);recognition.start();show('voiceMetric','Listening…')};
+$('stopVoice').onclick=()=>{if(recognition)recognition.stop();speechSynthesis?.cancel();show('voiceMetric','Stopped.')};$('voiceTest').onclick=async()=>{try{let t=performance.now();await api('/api/status');show('voiceMetric','Server response '+Math.round(performance.now()-t)+' ms. Generation time depends on provider and network.')}catch(e){show('voiceMetric',e.message)}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+</script></body></html>
