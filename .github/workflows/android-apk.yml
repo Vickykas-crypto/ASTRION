@@ -33,6 +33,23 @@ jobs:
         run: |
           npm install
           npx cap add android
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          if "android.permission.RECORD_AUDIO" not in s:
+              s = s.replace("</manifest>", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>')
+          if "android.speech.RecognitionService" not in s:
+              q = """    <queries>
+                  <intent>
+                      <action android:name="android.speech.RecognitionService" />
+                  </intent>
+              </queries>
+          """
+              pos = s.find(">", s.find("<manifest")) + 1
+              s = s[:pos] + "\n" + q + s[pos:]
+          p.write_text(s)
+          PY
           npx cap sync android
       - name: Build APK
         working-directory: mobile/android
