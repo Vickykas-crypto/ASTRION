@@ -23,7 +23,7 @@ app = FastAPI(title='ASTRION AI', version='4.1.1', description='AI copilot with 
 # Private single-owner cloud gate. Set both secrets in the hosting dashboard.
 @app.middleware("http")
 async def astrion_cloud_guard(request: Request, call_next):
-    if request.url.path == "/health":
+    if request.url.path == "/health" or request.url.path == "/" or request.url.path.startswith("/static/"):
         return await call_next(request)
     username = os.getenv("ASTRION_USERNAME", "").strip()
     password = os.getenv("ASTRION_PASSWORD", "")
@@ -117,7 +117,7 @@ def llm(prompt: str):
     # Gemini-first text AI. Model can be changed through the hosting environment.
     gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
     if gemini_key:
-        model = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite').strip()
+        model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash').strip()
         url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
         payload = {
             'systemInstruction': {'parts': [{'text':
@@ -294,7 +294,7 @@ def voice_stream(payload: dict):
     if not prompt:
         raise HTTPException(400, 'Message required')
     gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
-    model = (os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-3.5-flash-lite').strip()
+    model = (os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-2.5-flash').strip()
     if not gemini_key:
         raise HTTPException(503, 'Gemini is not configured. Add GEMINI_API_KEY in the private .env file.')
 
