@@ -1,0 +1,11 @@
+{
+  "name": "ASTRION AI",
+  "short_name": "ASTRION",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07130d",
+  "theme_color": "#07130d",
+  "description": "Personal AI and career intelligence workspace",
+  "scope": "/",
+  "icons": []
+}
