@@ -340,7 +340,7 @@ def voice_stream(payload: dict):
                     'contents': [{'role': 'user', 'parts': [{'text': user_prompt}]}],
                     'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 150, 'candidateCount': 1}
                 },
-                stream=True, timeout=(3, 25)
+                stream=True, timeout=(5, 60)
             )
             if not response.ok:
                 try: detail = response.json().get('error', {}).get('message', '')
