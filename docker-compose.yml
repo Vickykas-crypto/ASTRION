@@ -1,0 +1,14 @@
+services:
+  astrion:
+    build: .
+    container_name: astrion
+    restart: unless-stopped
+    env_file:
+      - /opt/astrion/.env
+    environment:
+      PORT: "8000"
+      ASTRION_DB_PATH: /var/data/astrion.db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /opt/astrion/data:/var/data

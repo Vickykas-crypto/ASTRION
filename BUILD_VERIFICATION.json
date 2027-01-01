@@ -1,0 +1,15 @@
+{
+  "zip_integrity": "PASS (zipfile.testzip)",
+  "python_syntax": "PASS (py_compile)",
+  "frontend_js_syntax": "PASS (node --check)",
+  "cv_aware_interview_stream": "IMPLEMENTED: saved profile and CV included in /api/voice/stream prompt",
+  "interview_controls": "IMPLEMENTED: role, company, answer language, optional JD",
+  "latency_metrics": "IMPLEMENTED: first text token and total stream duration measured in browser",
+  "voice_architecture": "Browser SpeechRecognition + Gemini streaming text + browser SpeechSynthesis; turn-based, not native full-duplex",
+  "external_api": "NOT live-tested; requires user Gemini API key, model access, network and quota",
+  "microphone": "Browser/device support and HTTPS permission required",
+  "cloud_deployment": "NOT deployed or tested; existing deployment steps unchanged",
+  "secrets_included": false,
+  "backend_mock_smoke_test": "PASS: authenticated /api/status and CV-aware /api/voice/stream tested with mocked Gemini SSE response",
+  "gemini_live_api_test": "NOT RUN: no external API key/network request used in build validation"
+}

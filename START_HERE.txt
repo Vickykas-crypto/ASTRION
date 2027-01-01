@@ -1,0 +1,10 @@
+ASTRION FINAL
+
+1) Extract this ZIP fully.
+2) Open ASTRION_FINAL_COMPLETE.
+3) Double-click ASTRION_START_HERE.bat.
+4) Use Python 3.12; the setup installs binary wheels only to avoid pydantic-core/maturin build errors.
+5) Local URL: http://127.0.0.1:8000
+6) For laptop-OFF mobile access, follow README_FREE_CLOUD_HINGLISH.md: Oracle Always Free VM + Tailscale. Cloud account setup is a required user step; it cannot be completed inside this ZIP.
+
+DO NOT DELETE YOUR OLD ASTRION FOLDER UNTIL THE NEW APP AND DATA ARE VERIFIED.

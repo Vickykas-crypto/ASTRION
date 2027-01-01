@@ -1,0 +1,15 @@
+ASTRION 4.1.1 — VOICE LATENCY TUNING
+
+Changes in this build:
+- Reduced interview prompt context size to reduce input processing time (CV context cap 4,200 chars; JD cap 1,200 chars).
+- Reduced answer length target to 30–55 words (15–30 for rapid follow-ups).
+- Reduced output token ceiling from 420 to 220 and temperature to 0.1.
+- Shortened connection/read timeout thresholds for quicker failure feedback.
+- Clarified first-answer-text and full-answer timing labels in the UI.
+
+Important limitations:
+- This is an optimised turn-based browser SpeechRecognition + Gemini streaming build.
+- It is NOT native continuous Gemini Live audio / full-duplex. It waits for browser speech recognition to finalise a question before requesting an answer.
+- No real Gemini API latency test was possible in this build environment. Displayed timings on the user's device measure actual end-to-end performance.
+- Microphone use requires a supported browser and HTTPS (or localhost). A working Gemini API key and internet connection are required.
+- Use AI assistance in live interviews only when the interviewer/employer permits it.
