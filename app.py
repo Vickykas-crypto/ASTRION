@@ -117,7 +117,7 @@ def llm(prompt: str):
     # Gemini-first text AI. Model can be changed through the hosting environment.
     gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
     if gemini_key:
-        model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash').strip()
+        model = os.getenv('GEMINI_MODEL', 'gemini-3.8-flash').strip()
         url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
         payload = {
             'systemInstruction': {'parts': [{'text':
@@ -294,7 +294,7 @@ def voice_stream(payload: dict):
     if not prompt:
         raise HTTPException(400, 'Message required')
     gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
-    model = (os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-2.5-flash').strip()
+    model = (os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-3.8-flash').strip()
     if not gemini_key:
         raise HTTPException(503, 'Gemini is not configured. Add GEMINI_API_KEY in the private .env file.')
 
@@ -395,7 +395,7 @@ def chat_stream(payload: dict):
             c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',(str(uuid.uuid4()),'assistant',answer,now))
         return StreamingResponse(fallback_events(), media_type='text/event-stream',
                                  headers={'Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'})
-    model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash').strip()
+    model = os.getenv('GEMINI_MODEL', 'gemini-3.8-flash').strip()
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse'
     try:
         upstream = requests.post(
