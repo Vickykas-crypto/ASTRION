@@ -1,0 +1,9 @@
+{
+  "name": "astrion-mobile-shell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASTRION Android wrapper for the hosted ASTRION web app",
+  "scripts": {"build": "cap sync android"},
+  "dependencies": {"@capacitor/android": "^7.4.3", "@capacitor/core": "^7.4.3"},
+  "devDependencies": {"@capacitor/cli": "^7.4.3"}
+}
