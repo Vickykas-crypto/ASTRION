@@ -110,60 +110,68 @@ class MissionIn(BaseModel):
 
 
 def ai_configured() -> bool:
-    return bool(os.getenv('GEMINI_API_KEY') or os.getenv('OPENAI_API_KEY'))
+    # Free-tier providers only. OpenAI/paid endpoints are deliberately not used.
+    return bool(os.getenv('GROQ_API_KEY', '').strip() or os.getenv('GEMINI_API_KEY', '').strip())
+
+
+def _groq_chat(prompt: str, system: str = 'You are ASTRION AI, an accurate career and productivity copilot.') -> Optional[str]:
+    key = os.getenv('GROQ_API_KEY', '').strip()
+    if not key:
+        return None
+    model = os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b').strip()
+    try:
+        r = requests.post('https://api.groq.com/openai/v1/chat/completions',
+            headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'},
+            json={'model': model, 'messages': [{'role':'system','content':system},
+                {'role':'user','content':prompt}], 'temperature':0.3, 'max_tokens':4096},
+            timeout=60)
+        if not r.ok:
+            raise RuntimeError(f'Groq API error ({r.status_code}): {r.text[:240]}')
+        answer = r.json().get('choices',[{}])[0].get('message',{}).get('content','')
+        return answer.strip() or None
+    except (requests.RequestException, ValueError, RuntimeError) as exc:
+        raise HTTPException(502, f'Groq provider failed: {str(exc)[:300]}')
 
 
 def llm(prompt: str):
-    # Gemini-first text AI. Model can be changed through the hosting environment.
+    system = ('You are ASTRION AI, an accurate career and productivity copilot. '
+              'Never invent credentials, employers, dates, metrics, tools, or qualifications. '
+              'Clearly mark suggested edits.')
+    # Groq is the preferred fast free-tier provider. Gemini is the free-tier backup.
+    groq_key = os.getenv('GROQ_API_KEY', '').strip()
+    if groq_key:
+        try:
+            answer = _groq_chat(prompt, system)
+            if answer:
+                return answer
+        except HTTPException:
+            if not os.getenv('GEMINI_API_KEY', '').strip():
+                raise
     gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
     if gemini_key:
         model = os.getenv('GEMINI_MODEL', 'gemini-3.8-flash').strip()
         url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
-        payload = {
-            'systemInstruction': {'parts': [{'text':
-                'You are ASTRION AI, an accurate career and productivity copilot. '
-                'Never invent credentials, employers, dates, metrics, or qualifications. '
-                'Clearly mark suggested edits.'}]},
-            'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
-            'generationConfig': {'temperature': 0.3, 'maxOutputTokens': 4096}
-        }
         try:
             r = requests.post(url, headers={'x-goog-api-key': gemini_key,
-                                            'Content-Type': 'application/json'},
-                              json=payload, timeout=90)
+                'Content-Type':'application/json'},
+                json={'systemInstruction':{'parts':[{'text':system}]},
+                      'contents':[{'role':'user','parts':[{'text':prompt}]}],
+                      'generationConfig':{'temperature':0.3,'maxOutputTokens':4096}}, timeout=90)
             if not r.ok:
-                detail = ''
-                try:
-                    detail = r.json().get('error', {}).get('message', '')
-                except Exception:
-                    pass
-                raise HTTPException(502, f'Gemini API error ({r.status_code}): {detail[:400] or "request failed"}')
-            data = r.json()
-            parts = data.get('candidates', [{}])[0].get('content', {}).get('parts', [])
-            answer = ''.join(x.get('text', '') for x in parts if isinstance(x, dict))
+                detail=''
+                try: detail=r.json().get('error',{}).get('message','')
+                except Exception: pass
+                raise HTTPException(502, f'Gemini API error ({r.status_code}): {detail[:300] or "request failed"}')
+            parts=r.json().get('candidates',[{}])[0].get('content',{}).get('parts',[])
+            answer=''.join(x.get('text','') for x in parts if isinstance(x,dict))
             if not answer.strip():
-                raise HTTPException(502, 'Gemini returned an empty response. Check model access and API quota.')
+                raise HTTPException(502,'Gemini returned an empty response. Check free-tier quota.')
             return answer.strip()
         except HTTPException:
             raise
-        except requests.RequestException as e:
-            raise HTTPException(502, f'Gemini connection failed: {type(e).__name__}')
-
-    key = os.getenv('OPENAI_API_KEY')
-    if not key:
-        return None
-    base = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
-    model = os.getenv('OPENAI_MODEL', 'gpt-4o-mini')
-    try:
-        r = requests.post(base + '/chat/completions',
-                          headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'},
-                          json={'model': model, 'messages': [
-                              {'role': 'system', 'content': 'You are ASTRION AI, an accurate career and productivity copilot. Never invent credentials, employers, dates, metrics, or qualifications. Clearly mark suggested edits.'},
-                              {'role': 'user', 'content': prompt}], 'temperature': 0.3}, timeout=90)
-        r.raise_for_status()
-        return r.json()['choices'][0]['message']['content']
-    except requests.RequestException as e:
-        raise HTTPException(502, f'OpenAI-compatible provider connection failed: {type(e).__name__}')
+        except requests.RequestException as exc:
+            raise HTTPException(502, f'Gemini connection failed: {type(exc).__name__}')
+    return None
 
 
 @app.get('/', response_class=HTMLResponse)
@@ -171,7 +179,7 @@ def home(): return (BASE/'static/index.html').read_text(encoding='utf-8')
 
 @app.get('/api/status')
 def status():
-    return {'app':'ASTRION AI','version':'4.1.1','ai_configured':ai_configured(),'search_configured':bool(os.getenv('TAVILY_API_KEY')),'career_engine':True,'database':'SQLite (configured storage path)','documents':True,'mission_execution':True,'browser_voice':ai_configured(),'realtime_voice':False,'voice_mode':'browser_speech+gemini_stream'}
+    return {'app':'ASTRION AI','version':'4.1.1','ai_configured':ai_configured(),'search_configured':bool(os.getenv('TAVILY_API_KEY')),'career_engine':True,'database':'SQLite (configured storage path)','documents':True,'mission_execution':True,'browser_voice':ai_configured(),'realtime_voice':False,'voice_mode':'browser_speech+groq_gemini_stream','ai_provider':'Groq free-tier primary / Gemini free-tier fallback','paid_providers_disabled':True}
 
 @app.post('/api/profile')
 def save_profile(p: ProfileIn):
@@ -289,93 +297,94 @@ def list_applications():
 
 @app.post('/api/voice/stream')
 def voice_stream(payload: dict):
-    """Low-latency interview answer stream, grounded in the saved candidate profile/CV."""
+    """Fast interview answer stream. Free Groq first, free Gemini fallback."""
     prompt = str(payload.get('message', '')).strip()
     if not prompt:
         raise HTTPException(400, 'Message required')
-    gemini_key = os.getenv('GEMINI_API_KEY', '').strip()
-    model = (os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-3.8-flash').strip()
-    if not gemini_key:
-        raise HTTPException(503, 'Gemini is not configured. Add GEMINI_API_KEY in the private .env file.')
-
-    # Keep context compact for speed; CV is clipped to avoid sending an oversized prompt.
     profile = get_profile() or {}
     cv = str(profile.get('resume_text') or '')[:1800]
     role = str(payload.get('role') or profile.get('target_roles') or 'Operations / Technical Operations').strip()[:180]
     company = str(payload.get('company') or '').strip()[:120]
     jd = str(payload.get('job_description') or '')[:700]
-    language = str(payload.get('language') or 'simple English').strip()[:50]
-    context = {
-        'candidate_experience': str(profile.get('experience') or '')[:700],
-        'candidate_location': str(profile.get('location') or '')[:120],
-        'target_roles': str(profile.get('target_roles') or '')[:300],
-        'saved_cv': cv,
-    }
-    system = (
-        'You are ASTRION Advanced Interview Copilot. The user may be asked a live interview question. '
-        'Give a fast, immediately useful, natural spoken answer in simple, confident ' + language + '. '
-        'Start with the answer, not an introduction. Aim for 25-40 words; rapid follow-ups 12-22 words. '
-        'Use first person only when describing the candidate. Ground candidate claims strictly in the supplied CV/profile and the facts explicitly stated by the candidate. '
-        'Never invent employers, tools, certifications, dates, metrics, direct CRAC/CRAH experience, cloud skills, or responsibilities. '
-        'If a question asks about a skill not evidenced in the CV, say honestly that the candidate has adjacent/transferable experience and explain the boundary. '
-        'For technical or safety-critical questions, give safe escalation/SOP-based actions; do not advise unauthorized electrical switching or bypassing protections. '
-        'Output plain text only. No markdown, no lengthy reasoning, no fabricated figures.'
-    )
-    user_prompt = (
-        f'INTERVIEW ROLE: {role}\nCOMPANY: {company or "Not specified"}\nJOB DESCRIPTION EXCERPT: {jd or "Not supplied"}\n'
-        f'CANDIDATE FACTS AND CV: {json.dumps(context, ensure_ascii=False)}\n'
-        f'INTERVIEWER QUESTION: {prompt}\n\n'
-        'Return only the answer the candidate can say aloud. Be concise. Do not add an introduction, explanation, or follow-up unless the question asks for it.'
-    )
+    language = str(payload.get('language') or 'English').strip()[:50]
+    context = {'candidate_experience':str(profile.get('experience') or '')[:700],
+        'candidate_location':str(profile.get('location') or '')[:120],
+        'target_roles':str(profile.get('target_roles') or '')[:300], 'saved_cv':cv}
+    system = ('You are ASTRION Advanced Interview Copilot. Give an immediate, natural spoken interview answer in '
+        + language + '. Use advanced, professional English when English is selected; preserve Hindi/Hinglish when selected. '
+        'Start with the answer. Aim for 25-40 words; follow-ups 12-22 words. Ground candidate claims only in supplied CV/profile. '
+        'Never invent employers, tools, certifications, dates, metrics or responsibilities. If experience is not evidenced, '
+        'state the transferable experience honestly. For safety-critical questions, recommend SOPs and escalation. Plain text only.')
+    user_prompt = (f'ROLE: {role}\nCOMPANY: {company or "Not specified"}\nJD: {jd or "Not supplied"}\n'
+        f'CANDIDATE: {json.dumps(context,ensure_ascii=False)}\nINTERVIEWER QUESTION: {prompt}\n'
+        'Return only the concise answer the candidate can say aloud.')
+    groq_key = os.getenv('GROQ_API_KEY','').strip()
+    gemini_key = os.getenv('GEMINI_API_KEY','').strip()
+    if not groq_key and not gemini_key:
+        raise HTTPException(503,'No free AI provider configured. Add GROQ_API_KEY or GEMINI_API_KEY privately.')
 
     def events():
-        full = []
+        full=[]
+        provider='Groq' if groq_key else 'Gemini'
+        upstream=None
         try:
-            url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse'
-            response = requests.post(
-                url,
-                headers={'x-goog-api-key': gemini_key, 'Content-Type': 'application/json'},
-                json={
-                    'systemInstruction': {'parts': [{'text': system}]},
-                    'contents': [{'role': 'user', 'parts': [{'text': user_prompt}]}],
-                    'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 150, 'candidateCount': 1}
-                },
-                stream=True, timeout=(5, 60)
-            )
-            if not response.ok:
-                try: detail = response.json().get('error', {}).get('message', '')
-                except Exception: detail = ''
-                response.close()
-                yield 'data: ' + json.dumps({'error': f'Gemini API error ({response.status_code}): {detail[:220] or "request failed"}'}) + '\n\n'
-                return
-            for line in response.iter_lines(decode_unicode=True, chunk_size=1):
-                if not line or not line.startswith('data:'):
-                    continue
-                raw = line[5:].strip()
-                if not raw or raw == '[DONE]':
-                    continue
-                item = json.loads(raw)
-                delta = ''.join(part.get('text', '') for candidate in item.get('candidates', [])
-                                for part in candidate.get('content', {}).get('parts', []))
+            if groq_key:
+                model=os.getenv('GROQ_VOICE_MODEL',os.getenv('GROQ_MODEL','openai/gpt-oss-20b')).strip()
+                upstream=requests.post('https://api.groq.com/openai/v1/chat/completions',
+                    headers={'Authorization':f'Bearer {groq_key}','Content-Type':'application/json'},
+                    json={'model':model,'messages':[{'role':'system','content':system},
+                        {'role':'user','content':user_prompt}],'temperature':0.1,'max_tokens':150,'stream':True},
+                    stream=True,timeout=(5,35))
+                if not upstream.ok:
+                    detail=upstream.text[:220]; code=upstream.status_code; upstream.close(); upstream=None
+                    if gemini_key:
+                        provider='Gemini'
+                    else:
+                        yield 'data: '+json.dumps({'error':f'Groq API error ({code}): {detail}'})+'\n\n'
+                        return
+            if upstream is None and gemini_key:
+                model=os.getenv('ASTRION_VOICE_MODEL') or os.getenv('GEMINI_MODEL') or 'gemini-3.8-flash'
+                url=f'https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse'
+                upstream=requests.post(url,headers={'x-goog-api-key':gemini_key,'Content-Type':'application/json'},
+                    json={'systemInstruction':{'parts':[{'text':system}]},
+                        'contents':[{'role':'user','parts':[{'text':user_prompt}]}],
+                        'generationConfig':{'temperature':0.1,'maxOutputTokens':150,'candidateCount':1}},
+                    stream=True,timeout=(5,45))
+                if not upstream.ok:
+                    detail=''
+                    try: detail=upstream.json().get('error',{}).get('message','')
+                    except Exception: pass
+                    code=upstream.status_code; upstream.close()
+                    yield 'data: '+json.dumps({'error':f'Gemini API error ({code}): {detail[:220] or "request failed"}'})+'\n\n'
+                    return
+            yield 'data: '+json.dumps({'provider':provider})+'\n\n'
+            for line in upstream.iter_lines(decode_unicode=True,chunk_size=1):
+                if not line or not line.startswith('data:'): continue
+                raw=line[5:].strip()
+                if not raw or raw=='[DONE]': continue
+                try: item=json.loads(raw)
+                except Exception: continue
+                if provider=='Groq':
+                    delta=item.get('choices',[{}])[0].get('delta',{}).get('content') or ''
+                else:
+                    delta=''.join(p.get('text','') for c in item.get('candidates',[])
+                        for p in c.get('content',{}).get('parts',[]))
                 if delta:
                     full.append(delta)
-                    yield 'data: ' + json.dumps({'delta': delta}, ensure_ascii=False) + '\n\n'
-            response.close()
-            answer = ''.join(full).strip()
+                    yield 'data: '+json.dumps({'delta':delta},ensure_ascii=False)+'\n\n'
+            answer=''.join(full).strip()
             if answer:
                 with db() as c:
-                    now = datetime.now(timezone.utc).isoformat()
-                    c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',
-                              (str(uuid.uuid4()), 'user', prompt, now))
-                    c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',
-                              (str(uuid.uuid4()), 'assistant', answer, now))
-            yield 'data: ' + json.dumps({'done': True}, ensure_ascii=False) + '\n\n'
+                    now=datetime.now(timezone.utc).isoformat()
+                    c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',(str(uuid.uuid4()),'user',prompt,now))
+                    c.execute('INSERT INTO chat_messages(id,role,content,created_at) VALUES(?,?,?,?)',(str(uuid.uuid4()),'assistant',answer,now))
+            yield 'data: {"done":true}\n\n'
         except Exception as exc:
-            yield 'data: ' + json.dumps({'error': f'Voice stream failed: {type(exc).__name__}: {str(exc)[:180]}'}, ensure_ascii=False) + '\n\n'
-
-    return StreamingResponse(events(), media_type='text/event-stream', headers={
-        'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'
-    })
+            yield 'data: '+json.dumps({'error':f'{provider} voice stream failed: {type(exc).__name__}: {str(exc)[:180]}'},ensure_ascii=False)+'\n\n'
+        finally:
+            if upstream is not None: upstream.close()
+    return StreamingResponse(events(),media_type='text/event-stream',
+        headers={'Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no','Connection':'keep-alive'})
 
 
 @app.post('/api/chat/stream')
